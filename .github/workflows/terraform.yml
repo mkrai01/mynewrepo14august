@@ -1,1 +1,84 @@
+neh-rmng-xsc
 
+Suraj Chaudhari
+5:05 PM
+name: Terraform Azure CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+
+  terraform-plan:
+    name: Terraform Plan
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "dfa40f6a-4dbd-4ab5-b3b3-59fd4aaf47c5",
+              "clientSecret": "fUx8Q~Z7uDdxp-loUIBXMhf.S3y3gPCEDHRdDcc.",
+              "subscriptionId": "fc4ff682-f59a-49fa-afe4-086f6b5ac324",
+              "tenantId": "71de1bb5-ad71-4d44-947d-ea6848c11e93"
+            }
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Format Check
+        run: terraform fmt -check
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan
+
+
+  terraform-apply:
+    name: Terraform Apply
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "dfa40f6a-4dbd-4ab5-b3b3-59fd4aaf47c5",
+              "clientSecret": "fUx8Q~Z7uDdxp-loUIBXMhf.S3y3gPCEDHRdDcc.",
+              "subscriptionId": "fc4ff682-f59a-49fa-afe4-086f6b5ac324",
+              "tenantId": "71de1bb5-ad71-4d44-947d-ea6848c11e93"
+            }
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Apply
+        run: terraform apply -auto-approve
